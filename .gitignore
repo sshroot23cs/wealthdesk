@@ -1,5 +1,6 @@
 # Secrets -- never commit
 .env
+.mcp.json
 
 # Participant resources -- shared separately, not tracked in repo
 resources/
