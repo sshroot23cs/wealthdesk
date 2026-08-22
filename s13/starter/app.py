@@ -12,24 +12,6 @@ What is already provided (no changes needed):
   - _handle_hitl()        shows the HITL approval form when compliance revision needed
   - main()                wires everything together
 
-Your task (5 TODOs):
-  TODO 1: Implement build_input_state(message)
-          Return the dict that graph.invoke() expects as its first argument.
-          Fields: customer_message, response, specialist, retrieved_docs, compliance_status
-
-  TODO 2: Implement get_thread_config(thread_id)
-          Return {"configurable": {"thread_id": thread_id}}
-
-  TODO 3: Implement compliance_badge(status)
-          PASS → "✅ Compliant", REVISED → "⚠️ Revised", FAIL* → "❌ Violation", else ""
-
-  TODO 4: Implement needs_human_review(result)
-          Return True when result["compliance_status"] == "REVISED"
-          (this triggers the HITL approval step)
-
-  TODO 5: Implement format_route_label(result)
-          Return "Route: {specialist}" with optional " | {badge}" suffix
-
 Run when done:
     streamlit run app.py   (from inside s13/starter/)
 """
@@ -46,77 +28,46 @@ load_dotenv()
 from wealthdesk.agent import build_graph  # noqa: E402
 
 
-# ---------------------------------------------------------------------------
-# TODO 1 of 5 -- Implement build_input_state()
-# ---------------------------------------------------------------------------
-# Return a dict with these keys (the graph's initial state):
-#   "customer_message":  message   (the user's text)
-#   "response":          ""        (empty -- agent fills this in)
-#   "specialist":        ""        (empty -- supervisor fills this)
-#   "retrieved_docs":    []        (empty list)
-#   "compliance_status": ""        (empty -- compliance agent fills this)
-# ---------------------------------------------------------------------------
 def build_input_state(message: str) -> dict:
-    # TODO 1: Return the initial state dict for graph.invoke().
-    # Keys: customer_message, response, specialist, retrieved_docs, compliance_status
-    raise NotImplementedError("TODO 1: implement build_input_state()")
+    return {
+        "customer_message": message,
+        "response": "",
+        "specialist": "",
+        "retrieved_docs": [],
+        "compliance_status": "",
+    }
 
 
-# ---------------------------------------------------------------------------
-# TODO 2 of 5 -- Implement get_thread_config()
-# ---------------------------------------------------------------------------
-# LangGraph needs a thread ID to keep memory across turns in the same session.
-# Return {"configurable": {"thread_id": thread_id}}
-# ---------------------------------------------------------------------------
 def get_thread_config(thread_id: str) -> dict:
-    # TODO 2: Return {"configurable": {"thread_id": thread_id}}
-    raise NotImplementedError("TODO 2: implement get_thread_config()")
+    return {"configurable": {"thread_id": thread_id}}
 
 
-# ---------------------------------------------------------------------------
-# TODO 3 of 5 -- Implement compliance_badge()
-# ---------------------------------------------------------------------------
-# Return a human-readable badge string for the compliance status:
-#   "PASS"        → "✅ Compliant"
-#   "REVISED"     → "⚠️ Revised"
-#   "FAIL: ..."   → "❌ Violation"
-#   anything else → ""
-# ---------------------------------------------------------------------------
 def compliance_badge(status: str) -> str:
     # TODO 3: Return human-readable badge for compliance status.
     # PASS → "✅ Compliant", REVISED → "⚠️ Revised", FAIL* → "❌ Violation", else ""
-    raise NotImplementedError("TODO 3: implement compliance_badge()")
-
-
-# ---------------------------------------------------------------------------
-# TODO 4 of 5 -- Implement needs_human_review()
-# ---------------------------------------------------------------------------
-# Return True when the Compliance Agent revised the response.
-# The human operator must approve before the response is shown to the customer.
-#
-# Hint: check result.get("compliance_status", "") == "REVISED"
-# ---------------------------------------------------------------------------
+    if status == "PASS":
+        return "✅ Compliant"
+    elif status == "REVISED":
+        return "⚠️ Revised"
+    elif status == "FAIL":
+        return "❌ Violation"
+    else:
+        return ""
+    
 def needs_human_review(result: dict) -> bool:
-    # TODO 4: Return True when compliance_status == "REVISED"
-    raise NotImplementedError("TODO 4: implement needs_human_review()")
+    return result.get("compliance_status") == "REVISED"
 
 
-# ---------------------------------------------------------------------------
-# TODO 5 of 5 -- Implement format_route_label()
-# ---------------------------------------------------------------------------
-# Return a one-line route summary: "Route: {specialist}" with badge appended
-# when compliance_status is set.
-# Example: "Route: rates_agent | ✅ Compliant"
-# Example: "Route: escalated"   (no badge when compliance_status is empty)
-# ---------------------------------------------------------------------------
 def format_route_label(result: dict) -> str:
-    # TODO 5: Return "Route: {specialist} | {badge}" (badge optional)
-    raise NotImplementedError("TODO 5: implement format_route_label()")
+    specialist = result.get("specialist", "")
+    compliance_status = result.get("compliance_status", "")
+    badge = compliance_badge(compliance_status)
+    
+    if badge:
+        return f"Route: {specialist} | {badge}"
+    else:
+        return f"Route: {specialist}"
 
-
-# ---------------------------------------------------------------------------
-# Already implemented -- no changes needed below this line
-# ---------------------------------------------------------------------------
 
 def _init_session() -> None:
     if "graph" not in st.session_state:

@@ -12,7 +12,8 @@ if not GROQ_API_KEY:
 
 MODEL_NAME  = "openai/gpt-oss-20b"  # "openai/gpt-oss-120b"
 TEMPERATURE = 0.3
-MAX_TOKENS  = 300
+MAX_TOKENS  = 600
+REASONING_EFFORT = "low"  # "low", "medium", "high"
 
 SYSTEM_PROMPT = """You are WealthDesk, the AI banking assistant at Bharat National Bank (BNB).
 

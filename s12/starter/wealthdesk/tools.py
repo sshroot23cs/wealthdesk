@@ -16,6 +16,7 @@ from .config import (
     MCP_SERVER_PATH,
     MODEL_NAME,
     TEMPERATURE,
+    REASONING_EFFORT,
 )
 
 llm = ChatGroq(
@@ -23,6 +24,7 @@ llm = ChatGroq(
     model=MODEL_NAME,
     temperature=TEMPERATURE,
     max_tokens=MAX_TOKENS,
+    reasoning_effort=REASONING_EFFORT
 )
 
 classifier_llm = ChatGroq(
